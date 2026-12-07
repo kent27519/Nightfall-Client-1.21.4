@@ -22,14 +22,21 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
-      - name: Extract source ZIP
+      - name: Extract NIGHTFALL source
         run: |
-          unzip -o NIGHTFALL-Source-1.21.4-ROOT-FIX.zip -d extracted
+          mkdir extracted
+          for zip in *.zip; do
+            [ -f "$zip" ] || continue
+            unzip -o "$zip" -d extracted
+          done
 
-      - name: Build NIGHTFALL
+      - name: Find and build NIGHTFALL
         run: |
           BUILD_FILE=$(find extracted -name build.gradle | head -n 1)
-          test -n "$BUILD_FILE"
+          if [ -z "$BUILD_FILE" ]; then
+            echo "No build.gradle found"
+            exit 1
+          fi
           cd "$(dirname "$BUILD_FILE")"
           gradle build
 
